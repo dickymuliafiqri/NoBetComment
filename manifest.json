@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "NoBetComment - YouTube Chat Judol Blocker",
+  "version": "1.0.0",
+  "description": "Automatically detect and remove online gambling and spam comments in YouTube Live Streams. Features real time filtering, customizable Regex rules, bot username detection, and a live testing sandbox for a clean chat experience.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "NoBetComment Settings",
+    "default_icon": {
+      "16": "icon-16.png",
+      "48": "icon-48.png",
+      "128": "icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "nobetcomment@nobetcomment.local",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}

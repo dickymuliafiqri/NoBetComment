@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NoBetComment - Settings</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="app-container">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand">
+          <div class="logo-icon"><img src="icon-16.png" alt="No Bet Comment Logo" /></div>
+          <div>
+            <h1>NoBetComment</h1>
+            <p class="subtitle">Anti Judol YouTube Live Chat</p>
+          </div>
+        </div>
+        <div class="toggle-wrapper">
+          <label class="switch">
+            <input type="checkbox" id="masterToggle" checked />
+            <span class="slider"></span>
+          </label>
+          <span id="statusBadge" class="status-badge active">Aktif</span>
+        </div>
+      </header>
+
+      <!-- Navigation Tabs -->
+      <nav class="nav-tabs">
+        <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+        <button class="tab-btn" data-tab="regex">Filter Regex (<span id="ruleCountBadge">0</span>)</button>
+        <button class="tab-btn" data-tab="tester">Uji Regex</button>
+      </nav>
+
+      <!-- Main Content Pages -->
+      <main class="tab-content">
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-pane active">
+          <div class="stats-grid">
+            <div class="stat-card blocked">
+              <span class="stat-icon">🚫</span>
+              <div class="stat-info">
+                <span class="stat-value" id="blockedCount">0</span>
+                <span class="stat-label">Judol Dihapus</span>
+              </div>
+            </div>
+            <div class="stat-card scanned">
+              <span class="stat-icon">💬</span>
+              <div class="stat-info">
+                <span class="stat-value" id="scannedCount">0</span>
+                <span class="stat-label">Total Ditolak/Diperiksa</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="card-title">Aksi Penanganan Komentar</h3>
+            <div class="form-group">
+              <label for="actionSelect">Metode Eliminasi:</label>
+              <select id="actionSelect" class="form-control">
+                <option value="hide">Sembunyikan Total (Rekomendasi)</option>
+                <option value="replace">Ganti Teks Komentar</option>
+                <option value="blur">Efek Blur (Arahkan kursor untuk lihat)</option>
+                <option value="highlight">Sorot Merah (Bantu Moderasi)</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="replacementGroup" style="display: none">
+              <label for="replacementInput">Teks Pengganti:</label>
+              <input type="text" id="replacementInput" class="form-control" value="[Komentar Judol Dihapus]" />
+            </div>
+
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="checkAuthorName" checked />
+                <span>Periksa Nama Pengguna (Author Name) Juga</span>
+              </label>
+              <p class="field-hint">Mencegah bot dengan nama akun seperti "Depo Gacor Slot".</p>
+            </div>
+          </div>
+
+          <div class="action-footer">
+            <button id="resetStatsBtn" class="btn btn-secondary">Reset Statistik</button>
+          </div>
+        </section>
+
+        <!-- TAB 2: REGEX RULES -->
+        <section id="tab-regex" class="tab-pane">
+          <div class="rules-header">
+            <h3>Aturan Filter Regex</h3>
+            <button id="resetDefaultBtn" class="btn btn-small btn-secondary" title="Kembalikan ke aturan bawaan">
+              Reset Default
+            </button>
+          </div>
+
+          <!-- Add Rule Form -->
+          <div class="add-rule-card">
+            <h4>Tambah Aturan Regex Baru</h4>
+            <div class="form-row">
+              <input type="text" id="newRuleName" class="form-control" placeholder="Nama Aturan (mis. Link WA Spam)" />
+            </div>
+            <div class="form-row flex-row">
+              <input
+                type="text"
+                id="newRulePattern"
+                class="form-control code-font"
+                placeholder="Pola Regex (mis. \b(slot|gacor)\b)"
+              />
+              <input
+                type="text"
+                id="newRuleFlags"
+                class="form-control flags-input code-font"
+                value="i"
+                placeholder="Flags"
+              />
+            </div>
+            <button id="addRuleBtn" class="btn btn-primary btn-block">+ Tambah Aturan</button>
+          </div>
+
+          <!-- Rules List -->
+          <div class="rules-list-container" id="rulesList">
+            <!-- Dynamic rule cards rendered here -->
+          </div>
+        </section>
+
+        <!-- TAB 3: REGEX TESTER / SANDBOX -->
+        <section id="tab-tester" class="tab-pane">
+          <div class="section-card">
+            <h3 class="card-title">Uji Coba Regex Live</h3>
+            <p class="field-hint">
+              Ketik sampel teks komentar live chat di bawah ini untuk menguji apakah terdeteksi oleh aturan regex Anda.
+            </p>
+
+            <div class="form-group">
+              <label for="testMessageInput">Teks Komentar Sampel:</label>
+              <textarea
+                id="testMessageInput"
+                class="form-control textarea"
+                rows="3"
+                placeholder="Contoh: Halo bang deposit slot gacor rtp maxwin zeus wa.me/081234"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="testAuthorInput">Nama Pengguna Sampel (Opsional):</label>
+              <input type="text" id="testAuthorInput" class="form-control" placeholder="Contoh: Admin Slot Gacor" />
+            </div>
+
+            <div id="testResultBox" class="test-result-box neutral">
+              <div class="result-status">Masukkan teks di atas untuk mulai menguji...</div>
+              <div class="result-detail" id="testResultDetail"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Notification Toast -->
+      <div id="toast" class="toast">Disimpan!</div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
