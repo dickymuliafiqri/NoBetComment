@@ -1,0 +1,62 @@
+name: uBO release
+
+on:
+  push:
+    tags:
+      - "*"
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    permissions:
+      contents: write # for creating release
+    name: Build packages
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+    steps:
+      - name: Clone repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Get release information
+        run: |
+          echo "VERSION=${GITHUB_REF/refs\/tags\//}" >> $GITHUB_ENV
+
+      - name: Build extensions
+        run: |
+          mkdir -p dist/build
+          # Archive all files except git, github actions, and the dist folder itself
+          zip -r dist/build/NoBetComment_${{ env.VERSION }}.chromium.zip . -x "*.git*" -x "*.github*" -x "dist/*"
+
+          # Copy zip to xpi for Firefox
+          cp dist/build/NoBetComment_${{ env.VERSION }}.chromium.zip dist/build/NoBetComment_${{ env.VERSION }}.firefox.xpi
+
+      - name: Assemble release notes
+        run: |
+          > release.body.txt
+          if [ -f CHANGELOG.md ]; then
+            grep -m1 -B10000 -- "---" CHANGELOG.md >> release.body.txt || true
+          else
+            echo "Release ${{ env.VERSION }}" >> release.body.txt
+          fi
+
+      - name: Create GitHub release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: ${{ env.VERSION }}
+          draft: true
+          prerelease: true
+          body_path: release.body.txt
+          files: |
+            dist/build/NoBetComment_${{ env.VERSION }}.chromium.zip
+            dist/build/NoBetComment_${{ env.VERSION }}.firefox.xpi
