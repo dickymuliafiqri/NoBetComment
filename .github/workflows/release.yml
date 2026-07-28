@@ -54,8 +54,8 @@ jobs:
         with:
           tag_name: ${{ env.VERSION }}
           name: ${{ env.VERSION }}
-          draft: true
-          prerelease: true
+          draft: false
+          prerelease: false
           body_path: release.body.txt
           files: |
             dist/build/NoBetComment_${{ env.VERSION }}.chromium.zip
